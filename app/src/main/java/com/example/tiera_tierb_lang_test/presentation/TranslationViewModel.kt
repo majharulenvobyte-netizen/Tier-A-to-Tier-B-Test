@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.tiera_tierb_lang_test.data.model.TierALanguage
 import com.example.tiera_tierb_lang_test.data.model.TierBLanguage
+import com.example.tiera_tierb_lang_test.domain.usecase.CheckAccuracyUseCase
 import com.example.tiera_tierb_lang_test.domain.usecase.TranslateTextUseCase
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,7 +18,8 @@ import kotlinx.coroutines.launch
  * Manages UI state and handles translation requests
  */
 class TranslationViewModel(
-    private val translateTextUseCase: TranslateTextUseCase
+    private val translateTextUseCase: TranslateTextUseCase,
+    private val checkAccuracyUseCase: CheckAccuracyUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TranslationUiState())
@@ -75,7 +78,15 @@ class TranslationViewModel(
         }
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null, translatedText = "") }
+            _uiState.update { 
+                it.copy(
+                    isLoading = true, 
+                    error = null, 
+                    translatedText = "",
+                    backTranslation = "",
+                    accuracyPercentage = null
+                ) 
+            }
             
             val result = translateTextUseCase(
                 text = currentState.sourceText,
@@ -107,6 +118,62 @@ class TranslationViewModel(
     }
 
     /**
+     * Check translation accuracy using back-translation
+     */
+    fun checkAccuracy() {
+        val currentState = _uiState.value
+        
+        if (currentState.translatedText.isBlank()) {
+            _uiState.update { it.copy(error = "No translation to check accuracy for") }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isCheckingAccuracy = true, error = null) }
+            
+            val result = checkAccuracyUseCase(
+                translatedText = currentState.translatedText,
+                originalText = currentState.sourceText,
+                sourceLanguage = currentState.selectedTierA,
+                targetLanguage = currentState.selectedTierB,
+                apiKey = currentState.apiKey
+            )
+            
+            result.fold(
+                onSuccess = { accuracyResult ->
+                    _uiState.update { 
+                        it.copy(
+                            backTranslation = accuracyResult.backTranslation,
+                            accuracyPercentage = accuracyResult.accuracyPercentage,
+                            isCheckingAccuracy = false,
+                            error = null
+                        )
+                    }
+                },
+                onFailure = { exception ->
+                    _uiState.update {
+                        it.copy(
+                            isCheckingAccuracy = false,
+                            error = exception.message ?: "Accuracy check failed"
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    /**
+     * Show copied toast temporarily
+     */
+    fun showCopiedToast() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(showCopiedToast = true) }
+            delay(2000)
+            _uiState.update { it.copy(showCopiedToast = false) }
+        }
+    }
+
+    /**
      * Clear the error message
      */
     fun clearError() {
@@ -121,8 +188,11 @@ class TranslationViewModel(
             it.copy(
                 sourceText = "",
                 translatedText = "",
+                backTranslation = "",
+                accuracyPercentage = null,
                 error = null
             )
         }
     }
 }
+

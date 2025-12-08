@@ -34,4 +34,23 @@ class TranslationRepositoryImpl(
             apiKey = apiKey
         )
     }
+
+    override suspend fun backTranslate(
+        translatedText: String,
+        originalSourceLanguage: TierALanguage,
+        translatedToLanguage: TierBLanguage,
+        apiKey: String
+    ): Result<String> {
+        if (translatedText.isBlank()) {
+            return Result.failure(IllegalArgumentException("Translated text cannot be empty"))
+        }
+        
+        return geminiApiService.backTranslate(
+            translatedText = translatedText,
+            originalSourceLanguage = originalSourceLanguage.displayName,
+            translatedToLanguage = translatedToLanguage.displayName,
+            apiKey = apiKey
+        )
+    }
 }
+

@@ -14,5 +14,11 @@ data class TranslationUiState(
     val selectedTierB: TierBLanguage = TierBLanguage.SWEDISH,
     val isLoading: Boolean = false,
     val error: String? = null,
-    val showApiKey: Boolean = false
+    val showApiKey: Boolean = false,
+    // Accuracy checking fields
+    val backTranslation: String = "",
+    val accuracyPercentage: Float? = null,
+    val isCheckingAccuracy: Boolean = false,
+    val showCopiedToast: Boolean = false
 )
+

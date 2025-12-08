@@ -1,5 +1,6 @@
 package com.example.tiera_tierb_lang_test.presentation
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +36,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +47,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -61,6 +66,15 @@ fun TranslationScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val clipboardManager = LocalClipboardManager.current
+    val context = LocalContext.current
+    
+    // Show toast when copy is triggered
+    LaunchedEffect(uiState.showCopiedToast) {
+        if (uiState.showCopiedToast) {
+            Toast.makeText(context, "Copied to clipboard!", Toast.LENGTH_SHORT).show()
+        }
+    }
     
     TranslationScreenContent(
         uiState = uiState,
@@ -71,6 +85,20 @@ fun TranslationScreen(
         onTierBLanguageChange = viewModel::onTierBLanguageChange,
         onTranslate = viewModel::translate,
         onClear = viewModel::clearAll,
+        onCheckAccuracy = viewModel::checkAccuracy,
+        onCopyTranslation = {
+            clipboardManager.setText(AnnotatedString(uiState.translatedText))
+            viewModel.showCopiedToast()
+        },
+        onCopyBackTranslation = {
+            clipboardManager.setText(AnnotatedString(uiState.backTranslation))
+            viewModel.showCopiedToast()
+        },
+        onCopyAccuracy = {
+            val accuracyText = "${uiState.accuracyPercentage?.let { "%.1f".format(it) } ?: "N/A"}%"
+            clipboardManager.setText(AnnotatedString(accuracyText))
+            viewModel.showCopiedToast()
+        },
         modifier = modifier
     )
 }
@@ -85,6 +113,10 @@ fun TranslationScreenContent(
     onTierBLanguageChange: (TierBLanguage) -> Unit,
     onTranslate: () -> Unit,
     onClear: () -> Unit,
+    onCheckAccuracy: () -> Unit,
+    onCopyTranslation: () -> Unit,
+    onCopyBackTranslation: () -> Unit,
+    onCopyAccuracy: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -269,7 +301,7 @@ fun TranslationScreenContent(
             // Translate Button
             Button(
                 onClick = onTranslate,
-                enabled = !uiState.isLoading,
+                enabled = !uiState.isLoading && !uiState.isCheckingAccuracy,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
@@ -314,11 +346,13 @@ fun TranslationScreenContent(
             
             Spacer(modifier = Modifier.height(16.dp))
             
-            // Translation Result Card
+            // Translation Result Card with Copy Button
             AnimatedVisibility(visible = uiState.translatedText.isNotEmpty()) {
                 GlassmorphicCard {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
@@ -327,12 +361,144 @@ fun TranslationScreenContent(
                                 fontWeight = FontWeight.SemiBold,
                                 color = Color(0xFF4fc3f7)
                             )
+                            CopyButton(onClick = onCopyTranslation)
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = uiState.translatedText,
                             style = MaterialTheme.typography.bodyLarge,
                             color = Color.White
+                        )
+                        
+                        Spacer(modifier = Modifier.height(16.dp))
+                        
+                        // Check Accuracy Button
+                        OutlinedButton(
+                            onClick = onCheckAccuracy,
+                            enabled = !uiState.isCheckingAccuracy && !uiState.isLoading,
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = Color(0xFFffd93d)
+                            ),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            if (uiState.isCheckingAccuracy) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    color = Color(0xFFffd93d),
+                                    strokeWidth = 2.dp
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Checking Accuracy...")
+                            } else {
+                                Text("🔍 Check Translation Accuracy")
+                            }
+                        }
+                    }
+                }
+            }
+            
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            // Accuracy Result Card
+            AnimatedVisibility(visible = uiState.accuracyPercentage != null) {
+                GlassmorphicCard {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        // Accuracy Percentage Header
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "📊 Accuracy Score",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFFffd93d)
+                            )
+                            CopyButton(onClick = onCopyAccuracy)
+                        }
+                        
+                        Spacer(modifier = Modifier.height(12.dp))
+                        
+                        // Big Accuracy Display
+                        uiState.accuracyPercentage?.let { accuracy ->
+                            val accuracyColor = when {
+                                accuracy >= 80f -> Color(0xFF4ade80) // Green
+                                accuracy >= 60f -> Color(0xFFffd93d) // Yellow
+                                accuracy >= 40f -> Color(0xFFfb923c) // Orange
+                                else -> Color(0xFFf87171) // Red
+                            }
+                            
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "%.1f".format(accuracy),
+                                    style = MaterialTheme.typography.displayMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = accuracyColor
+                                )
+                                Text(
+                                    text = "%",
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = accuracyColor
+                                )
+                            }
+                            
+                            Text(
+                                text = when {
+                                    accuracy >= 80f -> "Excellent Translation Quality"
+                                    accuracy >= 60f -> "Good Translation Quality"
+                                    accuracy >= 40f -> "Fair Translation Quality"
+                                    else -> "Poor Translation Quality"
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = accuracyColor,
+                                modifier = Modifier.align(Alignment.CenterHorizontally)
+                            )
+                        }
+                        
+                        Spacer(modifier = Modifier.height(16.dp))
+                        
+                        // Back Translation Section
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "🔄 Back Translation",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFFa0a0a0)
+                            )
+                            CopyButton(onClick = onCopyBackTranslation)
+                        }
+                        
+                        Spacer(modifier = Modifier.height(8.dp))
+                        
+                        Surface(
+                            color = Color(0x20FFFFFF),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(
+                                text = uiState.backTranslation,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color(0xFFe0e0e0),
+                                modifier = Modifier.padding(12.dp)
+                            )
+                        }
+                        
+                        Spacer(modifier = Modifier.height(8.dp))
+                        
+                        Text(
+                            text = "ℹ️ Accuracy is calculated by translating back to the source language and comparing similarity",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFF808080)
                         )
                     }
                 }
@@ -359,6 +525,26 @@ fun TranslationScreenContent(
             
             Spacer(modifier = Modifier.height(16.dp))
         }
+    }
+}
+
+@Composable
+fun CopyButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        color = Color(0x30FFFFFF),
+        shape = RoundedCornerShape(8.dp),
+        modifier = modifier
+    ) {
+        Text(
+            text = "📋 Copy",
+            style = MaterialTheme.typography.labelMedium,
+            color = Color.White,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+        )
     }
 }
 

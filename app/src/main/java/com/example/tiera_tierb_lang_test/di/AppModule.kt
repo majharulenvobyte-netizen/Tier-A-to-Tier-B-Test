@@ -3,6 +3,7 @@ package com.example.tiera_tierb_lang_test.di
 import com.example.tiera_tierb_lang_test.data.remote.GeminiApiService
 import com.example.tiera_tierb_lang_test.data.repository.TranslationRepositoryImpl
 import com.example.tiera_tierb_lang_test.domain.repository.TranslationRepository
+import com.example.tiera_tierb_lang_test.domain.usecase.CheckAccuracyUseCase
 import com.example.tiera_tierb_lang_test.domain.usecase.TranslateTextUseCase
 import com.example.tiera_tierb_lang_test.presentation.TranslationViewModel
 import io.ktor.client.HttpClient
@@ -52,13 +53,14 @@ val dataModule = module {
  */
 val domainModule = module {
     factory { TranslateTextUseCase(get()) }
+    factory { CheckAccuracyUseCase(get()) }
 }
 
 /**
  * Presentation module - provides ViewModels
  */
 val presentationModule = module {
-    viewModel { TranslationViewModel(get()) }
+    viewModel { TranslationViewModel(get(), get()) }
 }
 
 /**

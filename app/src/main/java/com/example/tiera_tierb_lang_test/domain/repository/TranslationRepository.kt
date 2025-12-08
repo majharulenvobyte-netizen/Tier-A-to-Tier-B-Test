@@ -23,4 +23,21 @@ interface TranslationRepository {
         targetLanguage: TierBLanguage,
         apiKey: String
     ): Result<String>
+
+    /**
+     * Back-translate text for accuracy checking
+     * Translates from Tier B back to Tier A
+     * @param translatedText The translated text
+     * @param originalSourceLanguage The original source language (Tier A)
+     * @param translatedToLanguage The language it was translated to (Tier B)
+     * @param apiKey The Gemini API key
+     * @return Result containing the back-translated text
+     */
+    suspend fun backTranslate(
+        translatedText: String,
+        originalSourceLanguage: TierALanguage,
+        translatedToLanguage: TierBLanguage,
+        apiKey: String
+    ): Result<String>
 }
+

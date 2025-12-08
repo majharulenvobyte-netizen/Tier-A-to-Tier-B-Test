@@ -1,6 +1,5 @@
 package com.example.tiera_tierb_lang_test.data.remote
 
-import com.example.tiera_tierb_lang_test.data.remote.dto.GeminiRequest
 import com.example.tiera_tierb_lang_test.data.remote.dto.GeminiResponse
 import com.example.tiera_tierb_lang_test.data.remote.dto.createTranslationRequest
 import com.example.tiera_tierb_lang_test.data.remote.dto.extractTranslation
@@ -63,4 +62,24 @@ class GeminiApiService(
             Result.failure(e)
         }
     }
+
+    /**
+     * Back-translate text for accuracy checking
+     * Translates from target language back to source language
+     */
+    suspend fun backTranslate(
+        translatedText: String,
+        originalSourceLanguage: String,
+        translatedToLanguage: String,
+        apiKey: String
+    ): Result<String> {
+        // Translate back from target to source
+        return translate(
+            text = translatedText,
+            sourceLanguage = translatedToLanguage,
+            targetLanguage = originalSourceLanguage,
+            apiKey = apiKey
+        )
+    }
 }
+
