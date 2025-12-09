@@ -38,6 +38,11 @@ android {
     buildFeatures {
         compose = true
     }
+    
+    // Prevent compression of ML Kit models
+    androidResources {
+        noCompress += "tflite"
+    }
 }
 
 dependencies {
@@ -66,6 +71,9 @@ dependencies {
     
     // ViewModel Compose
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    
+    // ML Kit Translation
+    implementation(libs.mlkit.translate)
     
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

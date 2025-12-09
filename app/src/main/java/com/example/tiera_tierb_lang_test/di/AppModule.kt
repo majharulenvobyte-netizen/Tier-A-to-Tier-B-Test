@@ -1,6 +1,7 @@
 package com.example.tiera_tierb_lang_test.di
 
 import com.example.tiera_tierb_lang_test.data.remote.GeminiApiService
+import com.example.tiera_tierb_lang_test.data.remote.MLKitTranslationService
 import com.example.tiera_tierb_lang_test.data.repository.TranslationRepositoryImpl
 import com.example.tiera_tierb_lang_test.domain.repository.TranslationRepository
 import com.example.tiera_tierb_lang_test.domain.usecase.CheckAccuracyUseCase
@@ -41,11 +42,12 @@ val networkModule = module {
 }
 
 /**
- * Data module - provides API service and repository
+ * Data module - provides API services and repository
  */
 val dataModule = module {
     single { GeminiApiService(get()) }
-    single<TranslationRepository> { TranslationRepositoryImpl(get()) }
+    single { MLKitTranslationService() }
+    single<TranslationRepository> { TranslationRepositoryImpl(get(), get()) }
 }
 
 /**
@@ -60,7 +62,7 @@ val domainModule = module {
  * Presentation module - provides ViewModels
  */
 val presentationModule = module {
-    viewModel { TranslationViewModel(get(), get()) }
+    viewModel { TranslationViewModel(get(), get(), get()) }
 }
 
 /**
@@ -72,3 +74,4 @@ val appModules = listOf(
     domainModule,
     presentationModule
 )
+

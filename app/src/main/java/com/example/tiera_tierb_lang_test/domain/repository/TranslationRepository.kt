@@ -10,12 +10,7 @@ import com.example.tiera_tierb_lang_test.data.model.TierBLanguage
 interface TranslationRepository {
     
     /**
-     * Translate text from a Tier A language to a Tier B language
-     * @param text The text to translate
-     * @param sourceLanguage The source language (Tier A)
-     * @param targetLanguage The target language (Tier B)
-     * @param apiKey The Gemini API key
-     * @return Result containing the translated text or an error
+     * Translate text from a Tier A language to a Tier B language using Gemini
      */
     suspend fun translate(
         text: String,
@@ -25,13 +20,25 @@ interface TranslationRepository {
     ): Result<String>
 
     /**
+     * Translate text using ML Kit (on-device)
+     * Returns null if language not supported by ML Kit
+     */
+    suspend fun translateWithMLKit(
+        text: String,
+        sourceLanguage: TierALanguage,
+        targetLanguage: TierBLanguage
+    ): Result<String>?
+
+    /**
+     * Check if ML Kit supports the given language pair
+     */
+    fun isMLKitSupported(
+        sourceLanguage: TierALanguage,
+        targetLanguage: TierBLanguage
+    ): Boolean
+
+    /**
      * Back-translate text for accuracy checking
-     * Translates from Tier B back to Tier A
-     * @param translatedText The translated text
-     * @param originalSourceLanguage The original source language (Tier A)
-     * @param translatedToLanguage The language it was translated to (Tier B)
-     * @param apiKey The Gemini API key
-     * @return Result containing the back-translated text
      */
     suspend fun backTranslate(
         translatedText: String,
@@ -40,4 +47,5 @@ interface TranslationRepository {
         apiKey: String
     ): Result<String>
 }
+
 

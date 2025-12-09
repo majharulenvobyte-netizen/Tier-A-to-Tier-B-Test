@@ -1,81 +1,86 @@
 package com.example.tiera_tierb_lang_test.data.model
 
+import com.google.mlkit.nl.translate.TranslateLanguage
+
 /**
  * Tier A Languages - Strong AI translation quality (use AI as default)
  * These languages will be used as source languages for translation
+ * mlKitCode is null if ML Kit doesn't support that language
  */
-enum class TierALanguage(val displayName: String, val code: String) {
-    ENGLISH("English", "en"),
-    SPANISH("Spanish", "es"),
-    FRENCH("French", "fr"),
-    GERMAN("German", "de"),
-    ITALIAN("Italian", "it"),
-    PORTUGUESE_BR("Portuguese (BR)", "pt-BR"),
-    PORTUGUESE_PT("Portuguese (PT)", "pt-PT"),
-    DUTCH("Dutch", "nl"),
-    RUSSIAN("Russian", "ru"),
-    TURKISH("Turkish", "tr"),
-    POLISH("Polish", "pl"),
-    CHINESE_SIMPLIFIED("Chinese (Simplified)", "zh-CN"),
-    CHINESE_TRADITIONAL("Chinese (Traditional)", "zh-TW"),
-    JAPANESE("Japanese", "ja"),
-    KOREAN("Korean", "ko"),
-    HINDI("Hindi", "hi"),
-    BENGALI("Bengali", "bn"),
-    URDU("Urdu", "ur"),
-    ARABIC("Arabic", "ar"),
-    PERSIAN("Persian (Farsi)", "fa"),
-    HEBREW("Hebrew", "he"),
-    INDONESIAN("Indonesian", "id"),
-    VIETNAMESE("Vietnamese", "vi"),
-    THAI("Thai", "th"),
-    MALAY("Malay", "ms")
+enum class TierALanguage(val displayName: String, val code: String, val mlKitCode: String?) {
+    ENGLISH("English", "en", TranslateLanguage.ENGLISH),
+    SPANISH("Spanish", "es", TranslateLanguage.SPANISH),
+    FRENCH("French", "fr", TranslateLanguage.FRENCH),
+    GERMAN("German", "de", TranslateLanguage.GERMAN),
+    ITALIAN("Italian", "it", TranslateLanguage.ITALIAN),
+    PORTUGUESE_BR("Portuguese (BR)", "pt-BR", TranslateLanguage.PORTUGUESE),
+    PORTUGUESE_PT("Portuguese (PT)", "pt-PT", TranslateLanguage.PORTUGUESE),
+    DUTCH("Dutch", "nl", TranslateLanguage.DUTCH),
+    RUSSIAN("Russian", "ru", TranslateLanguage.RUSSIAN),
+    TURKISH("Turkish", "tr", TranslateLanguage.TURKISH),
+    POLISH("Polish", "pl", TranslateLanguage.POLISH),
+    CHINESE_SIMPLIFIED("Chinese (Simplified)", "zh-CN", TranslateLanguage.CHINESE),
+    CHINESE_TRADITIONAL("Chinese (Traditional)", "zh-TW", TranslateLanguage.CHINESE),
+    JAPANESE("Japanese", "ja", TranslateLanguage.JAPANESE),
+    KOREAN("Korean", "ko", TranslateLanguage.KOREAN),
+    HINDI("Hindi", "hi", TranslateLanguage.HINDI),
+    BENGALI("Bengali", "bn", TranslateLanguage.BENGALI),
+    URDU("Urdu", "ur", TranslateLanguage.URDU),
+    ARABIC("Arabic", "ar", TranslateLanguage.ARABIC),
+    PERSIAN("Persian (Farsi)", "fa", TranslateLanguage.PERSIAN),
+    HEBREW("Hebrew", "he", TranslateLanguage.HEBREW),
+    INDONESIAN("Indonesian", "id", TranslateLanguage.INDONESIAN),
+    VIETNAMESE("Vietnamese", "vi", TranslateLanguage.VIETNAMESE),
+    THAI("Thai", "th", TranslateLanguage.THAI),
+    MALAY("Malay", "ms", TranslateLanguage.MALAY)
 }
 
 /**
  * Tier B Languages - Need to test translation quality using Gemini Flash Lite
  * These languages will be used as target languages for translation
+ * mlKitCode is null if ML Kit doesn't support that language
  */
-enum class TierBLanguage(val displayName: String, val code: String) {
-    SWEDISH("Swedish", "sv"),
-    NORWEGIAN("Norwegian", "no"),
-    DANISH("Danish", "da"),
-    FINNISH("Finnish", "fi"),
-    CZECH("Czech", "cs"),
-    SLOVAK("Slovak", "sk"),
-    HUNGARIAN("Hungarian", "hu"),
-    ROMANIAN("Romanian", "ro"),
-    BULGARIAN("Bulgarian", "bg"),
-    SLOVENIAN("Slovenian", "sl"),
-    CROATIAN("Croatian", "hr"),
-    SERBIAN("Serbian", "sr"),
-    BOSNIAN("Bosnian", "bs"),
-    ALBANIAN("Albanian", "sq"),
-    LITHUANIAN("Lithuanian", "lt"),
-    LATVIAN("Latvian", "lv"),
-    ESTONIAN("Estonian", "et"),
-    TAMIL("Tamil", "ta"),
-    TELUGU("Telugu", "te"),
-    KANNADA("Kannada", "kn"),
-    MALAYALAM("Malayalam", "ml"),
-    MARATHI("Marathi", "mr"),
-    GUJARATI("Gujarati", "gu"),
-    PUNJABI("Punjabi", "pa"),
-    SINHALA("Sinhala", "si"),
-    NEPALI("Nepali", "ne"),
-    FILIPINO("Filipino", "fil"),
-    BURMESE("Burmese", "my"),
-    KHMER("Khmer", "km"),
-    LAO("Lao", "lo"),
-    SWAHILI("Swahili", "sw"),
-    AMHARIC("Amharic", "am"),
-    SOMALI("Somali", "so"),
-    AFRIKAANS("Afrikaans", "af"),
-    KURDISH_KURMANJI("Kurdish (Kurmanji)", "ku"),
-    KURDISH_SORANI("Kurdish (Sorani)", "ckb"),
-    AZERBAIJANI("Azerbaijani", "az"),
-    ARMENIAN("Armenian", "hy"),
-    GEORGIAN("Georgian", "ka"),
-    KAZAKH("Kazakh", "kk"),
-    UZBEK("Uzbek", "uz")
+enum class TierBLanguage(val displayName: String, val code: String, val mlKitCode: String?) {
+    SWEDISH("Swedish", "sv", TranslateLanguage.SWEDISH),
+    NORWEGIAN("Norwegian", "no", TranslateLanguage.NORWEGIAN),
+    DANISH("Danish", "da", TranslateLanguage.DANISH),
+    FINNISH("Finnish", "fi", TranslateLanguage.FINNISH),
+    CZECH("Czech", "cs", TranslateLanguage.CZECH),
+    SLOVAK("Slovak", "sk", TranslateLanguage.SLOVAK),
+    HUNGARIAN("Hungarian", "hu", TranslateLanguage.HUNGARIAN),
+    ROMANIAN("Romanian", "ro", TranslateLanguage.ROMANIAN),
+    BULGARIAN("Bulgarian", "bg", TranslateLanguage.BULGARIAN),
+    SLOVENIAN("Slovenian", "sl", TranslateLanguage.SLOVENIAN),
+    CROATIAN("Croatian", "hr", TranslateLanguage.CROATIAN),
+    SERBIAN("Serbian,", "sr", null), // Not supported by ML Kit
+    BOSNIAN("Bosnian,", "bs", null), // Not supported by ML Kit
+    ALBANIAN("Albanian", "sq", TranslateLanguage.ALBANIAN),
+    LITHUANIAN("Lithuanian", "lt", TranslateLanguage.LITHUANIAN),
+    LATVIAN("Latvian", "lv", TranslateLanguage.LATVIAN),
+    ESTONIAN("Estonian", "et", TranslateLanguage.ESTONIAN),
+    TAMIL("Tamil", "ta", TranslateLanguage.TAMIL),
+    TELUGU("Telugu", "te", TranslateLanguage.TELUGU),
+    KANNADA("Kannada", "kn", TranslateLanguage.KANNADA),
+    MALAYALAM("Malayalam,", "ml", null),
+    MARATHI("Marathi", "mr", TranslateLanguage.MARATHI),
+    GUJARATI("Gujarati", "gu", TranslateLanguage.GUJARATI),
+    PUNJABI("Punjabi,", "pa", null), // Not well supported
+    SINHALA("Sinhala,", "si", null), // Not supported by ML Kit
+    NEPALI("Nepali,", "ne", null), // Not supported by ML Kit
+    FILIPINO("Filipino", "fil", TranslateLanguage.TAGALOG),
+    BURMESE("Burmese,", "my", null), // Not supported by ML Kit
+    KHMER("Khmer,", "km", null), // Not supported by ML Kit
+    LAO("Lao,", "lo", null), // Not supported by ML Kit
+    SWAHILI("Swahili", "sw", TranslateLanguage.SWAHILI),
+    AMHARIC("Amharic,", "am", null), // Not supported by ML Kit
+    SOMALI("Somali,", "so", null), // Not supported by ML Kit
+    AFRIKAANS("Afrikaans", "af", TranslateLanguage.AFRIKAANS),
+    KURDISH_KURMANJI("Kurdish, (Kurmanji)", "ku", null), // Not supported
+    KURDISH_SORANI("Kurdish, (Sorani)", "ckb", null), // Not supported
+    AZERBAIJANI("Azerbaijani,", "az", null), // Not supported by ML Kit
+    ARMENIAN("Armenian,", "hy", null), // Not supported by ML Kit
+    GEORGIAN("Georgian", "ka", TranslateLanguage.GEORGIAN),
+    KAZAKH("Kazakh,", "kk", null), // Not supported by ML Kit
+    UZBEK("Uzbek,", "uz", null) // Not supported by ML Kit
 }
+
